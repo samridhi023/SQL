@@ -1,0 +1,119 @@
+-- COURSE Table
+CREATE TABLE Course (
+    courseId INT PRIMARY KEY,
+    cName VARCHAR(50) NOT NULL,
+    Fees DECIMAL(10,2) NOT NULL
+);
+
+-- STUDENT Table
+CREATE TABLE Student (
+    rollNo INT PRIMARY KEY,
+    fName VARCHAR(50) NOT NULL,
+    lName VARCHAR(50) NOT NULL,
+    PhoneNo VARCHAR(15) UNIQUE,
+    Qualification VARCHAR(100),
+    cId INT,
+    email VARCHAR(100) UNIQUE,
+    FOREIGN KEY (cId) REFERENCES Course(courseId)
+);
+
+-- FACULTY Table
+CREATE TABLE Faculty (
+fId INT PRIMARY KEY,
+    fName VARCHAR(50) NOT NULL,
+    Desig VARCHAR(50),
+    Qualification VARCHAR(100),
+    PhoneNo VARCHAR(15) UNIQUE,
+    cId INT,
+    FOREIGN KEY (cId) REFERENCES Course(courseId)
+);
+
+-- BOOK Table
+CREATE TABLE Book (
+    bId INT PRIMARY KEY,
+    bName VARCHAR(100) UNIQUE,
+    Author VARCHAR(100),
+    Publisher VARCHAR(100),
+    Price DECIMAL(10,2),
+    Qty INT
+);
+-- LIBRARY Table
+CREATE TABLE Library (
+    lId INT PRIMARY KEY,
+    bookId INT,
+    IssueDate DATE,
+    ReturnDate DATE,
+    rollNo INT,
+    FOREIGN KEY (bookId) REFERENCES Book(bId),
+    FOREIGN KEY (rollNo) REFERENCES Student(rollNo)
+);
+
+-- ADDRESS Table
+CREATE TABLE Address (
+    aId INT PRIMARY KEY,
+    houseNo VARCHAR(50),
+    street VARCHAR(100),
+    city VARCHAR(50),
+    state VARCHAR(50),
+    pincode VARCHAR(10),
+    rNo INT,
+    FOREIGN KEY (rNo) REFERENCES Student(rollNo)
+);
+
+-- Insert into Course
+INSERT INTO Course (courseId, cName, Fees) VALUES
+(101, 'CSE', 100000),
+(102, 'EE', 75000),
+(103, 'Mech', 80000);
+
+-- Insert into Student
+INSERT INTO Student (rollNo, fName, lName, PhoneNo, Qualification, cId, email) VALUES
+(1, 'Amit', 'Sharma', '9876543210', '12th', 101, 'amit.sharma@example.com'),
+(2, 'Priya', 'Verma', '8765432109', 'Diploma', 102, 'priya.verma@example.com'),
+(3, 'Ravi', 'Kumar', '7654321098', '12th', 103, 'ravi.kumar@example.com');
+
+-- Insert into Faculty
+INSERT INTO Faculty (fId, fName, Desig, Qualification, PhoneNo, cId) VALUES
+(201, 'Dr. Meena', 'Professor', 'PhD CSE', '9123456780', 101),
+(202, 'Mr. Rajesh', 'Assistant Professor', 'M.Tech EE', '9234567890', 102),
+(203, 'Dr. Suresh', 'Professor', 'PhD Mech', '9345678901', 103);
+
+-- Insert into Book
+INSERT INTO Book (bId, bName, Author, Publisher, Price, Qty) VALUES
+(301, 'Database Systems', 'Elmasri', 'Pearson', 550.00, 10),
+(302, 'Electrical Circuits', 'Sedra', 'McGraw Hill', 600.00, 8),
+(303, 'Mechanical Design', 'Shigley', 'Tata McGraw Hill', 750.00, 5);
+
+-- Insert into Library
+INSERT INTO Library (lId, bookId, IssueDate, ReturnDate, rollNo) VALUES
+(401, 301, '2025-08-01', '2025-08-15', 1),
+(402, 302, '2025-08-03', '2025-08-17', 2),
+(403, 303, '2025-08-05', '2025-08-19', 3);
+
+-- Insert into Address
+INSERT INTO Address (aId, houseNo, street, city, state, pincode, rNo) VALUES
+(501, 'A-12', 'MG Road', 'Delhi', 'Delhi', '110001', 1),
+(502, 'B-45', 'Park Street', 'Mumbai', 'Maharashtra', '400001', 2),
+(503, 'C-88', 'Civil Lines', 'Lucknow', 'UP', '226001', 3);
+
+desc Course;
+
+SELECT s.rollNo, s.fName, s.lName, c.cName, c.Fees
+FROM Student s
+JOIN Course c ON s.cId = c.courseId;
+
+SELECT c.cName, COUNT(s.rollNo) AS student_count
+FROM Course c
+LEFT JOIN Student s ON c.courseId = s.cId
+GROUP BY c.cName;
+
+SELECT s.fName, s.lName, COUNT(l.bookId) AS books_borrowed
+FROM Student s
+LEFT JOIN Library l ON s.rollNo = l.rollNo
+GROUP BY s.rollNo, s.fName, s.lName;
+
+SELECT s.fName, s.lName, COUNT(l.bookId) AS books_borrowed
+FROM Student s
+JOIN Library l ON s.rollNo = l.rollNo
+GROUP BY s.rollNo, s.fName, s.lName
+HAVING COUNT(l.bookId) = 1;
